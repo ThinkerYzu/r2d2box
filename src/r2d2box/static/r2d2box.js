@@ -446,7 +446,7 @@
     return null;
   };
 
-  /** Draw a `thinking` message as its own collapsed block. */
+  /** Start a collapsed Thinking block and return its body for later fragments. */
   TurnView.prototype.addThinking = function (text) {
     var block = make(this.doc, 'div', 'r2d2-thinking');
     var header = make(this.doc, 'div', 'r2d2-thinking-header', 'Thinking');
@@ -454,8 +454,10 @@
       block.classList.toggle('r2d2-expanded');
     });
     block.appendChild(header);
-    block.appendChild(make(this.doc, 'div', 'r2d2-thinking-body', text));
+    var body = make(this.doc, 'div', 'r2d2-thinking-body', text);
+    block.appendChild(body);
     this.addBlock(block);
+    return body;
   };
 
   /** Mark the turn finished, and say so when it failed. */
@@ -527,6 +529,7 @@
     this.inputReady = false;
     this.processAlive = false;
     this.replayTurn = null;
+    this.thinkingRun = null;
 
     this.build();
     if (options.attach !== false && this.topic) this.connect();
@@ -788,6 +791,8 @@
    * what makes a reattached tab look exactly like one that never left.
    */
   Box.prototype.draw = function (message) {
+    var previousThinking = this.thinkingRun;
+    this.thinkingRun = null;
     if (message.type === 'input_request') {
       if (this.inputForms[message.request.id]) return;
       this.appendNote((message.request.questions || []).map(function (q) { return q.question; }).join(' '));
@@ -805,7 +810,23 @@
       switch (message.type) {
         case 'turn_prompt': turn.setPrompt(message.text); break;
         case 'text': turn.appendText(message.text); break;
-        case 'thinking': turn.addThinking(message.text || ''); break;
+        case 'thinking': {
+          var text = message.text || '';
+          // Replay groups events by turn. A sequence gap marks an intervening
+          // broadcast that was stored under another turn or omitted.
+          var adjacent = previousThinking && previousThinking.turn === turn
+            && (typeof previousThinking.seq !== 'number' || typeof message.seq !== 'number'
+                || message.seq === previousThinking.seq + 1);
+          var body;
+          if (adjacent) {
+            body = previousThinking.body;
+            body.textContent += text;
+          } else {
+            body = turn.addThinking(text);
+          }
+          self.thinkingRun = { turn: turn, body: body, seq: message.seq };
+          break;
+        }
         case 'tool_use': turn.addToolUse(message); break;
         case 'tool_result': turn.addToolResult(message); break;
         case 'task_start': self.startTask(message, turn); break;
@@ -941,6 +962,7 @@
     this.tasks = {};
     this.taskBlocks = {};
     this.statusEl = null;
+    this.thinkingRun = null;
   };
 
   /**

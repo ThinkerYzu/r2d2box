@@ -725,6 +725,11 @@ buttons, titles or panel headers. Those differ too much between applications to
 be worth standardizing, and each is one REST call plus one `box.attach` —
 `demo/index.html` builds all of them in about forty lines.
 
+Consecutive `thinking` events in the same turn appear in one expandable
+Thinking block. Each fragment keeps its original whitespace. An intervening
+conversation event starts a new block for the next `thinking` event. This
+grouping applies both to live messages and to transcript replay.
+
 A background task is drawn the moment it starts, and unlike a tool call it
 starts **open**: its kind (`Shell command`, `Monitor`, `Subagent`, or the
 generic label for one this box predates) and its command are what a reader

@@ -136,6 +136,57 @@ test('an unowned turn is drawn as a background turn, not as a reply', () => {
     'and its own label');
 });
 
+test('consecutive thinking fragments extend the first block until interrupted', () => {
+  const { socket, element } = mountBox();
+  const current = turn('t-1');
+  const thinking = (seq, text, owner = current) =>
+    socket.deliver(broadcast(seq, { type: 'thinking', turn: owner, text }));
+
+  thinking(1, 'Check');
+  const header = element.querySelector('.r2d2-thinking-header');
+  header.dispatch('click');
+  thinking(2, 'ing');
+  thinking(3, ' the file.\n');
+  thinking(4, 'Next step.');
+  equal(textsOf(element, '.r2d2-thinking-body'), ['Checking the file.\nNext step.'],
+    'fragments append in order with their original whitespace');
+  ok(element.querySelector('.r2d2-thinking').classList.contains('r2d2-expanded'),
+    'appending preserves expansion');
+  equal(element.querySelector('.r2d2-fold'), null, 'the run counts as one block');
+
+  socket.deliver(broadcast(5, { type: 'text', turn: current, text: 'An answer' }));
+  thinking(6, 'After text.');
+  socket.deliver(broadcast(7, { type: 'tool_result', content: 'No matching call' }));
+  thinking(8, 'After tool output.');
+  thinking(9, 'Another turn.', turn('t-2'));
+  thinking(10, 'Back to the first turn.');
+  const [firstTurn, secondTurn] = element.querySelectorAll('.r2d2-message-assistant');
+  equal(textsOf(firstTurn, '.r2d2-thinking-body'), [
+    'Checking the file.\nNext step.', 'After text.', 'After tool output.', 'Back to the first turn.',
+  ], 'text, tool output, and a change of turn each end the current run');
+  equal(textsOf(secondTurn, '.r2d2-thinking-body'), ['Another turn.'],
+    'the other turn has its own Thinking block');
+});
+
+test('thinking replay respects sequence gaps and can continue with a live fragment', () => {
+  const current = turn('t-1');
+  const thinking = (seq, text) => broadcast(seq, { type: 'thinking', turn: current, text });
+  const { socket, element } = mountBox({
+    state: { seq: 4, turn_active: true },
+    transcript: [{
+      id: 't-1', kind: 'user', events: [
+        thinking(1, 'First run.'), thinking(3, 'Second'), thinking(4, ' run'),
+      ],
+    }],
+  });
+
+  equal(textsOf(element, '.r2d2-thinking-body'), ['First run.', 'Second run'],
+    'the sequence gap splits the Thinking blocks on replay');
+  socket.deliver(thinking(5, '.'));
+  equal(textsOf(element, '.r2d2-thinking-body'), ['First run.', 'Second run.'],
+    'the first live fragment can extend the last replayed block');
+});
+
 test('older tool and thinking blocks fold away once there are too many', () => {
   const { socket, element } = mountBox(fakeMarkdown());
 

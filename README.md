@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/ThinkerYzu/r2d2box/actions/workflows/ci.yml/badge.svg)](https://github.com/ThinkerYzu/r2d2box/actions/workflows/ci.yml)
 
-A chat box for AI agents, as a library: one server-side agent host and one
-front-end chat panel, so an app that wants to embed a live agent — Claude Code
-or Codex — doesn't have to build either.
+r2d2box gives apps a server-side agent host and an embeddable chat panel
+for Claude Code and Codex. The source checkout also supports OpenCode with a
+compatible agent-proxy build.
 
 ![r2d2box standalone server showing a shared agent conversation, a tool call and a Python integration example](docs/images/r2d2box-screenshot.png)
 
@@ -145,7 +145,8 @@ r2d2box --mcp-config /path/to/mcp.json --allowed-tool Read
 r2d2box --proxy-arg=--model --proxy-arg=haiku
 ```
 
-With an agent-proxy build that supports OpenCode and a running local model:
+To run OpenCode from the source checkout, install OpenCode 2.6.1 or later,
+use an agent-proxy build with OpenCode support, and start a local model.
 
 ```sh
 AGENTPROXY_OPENCODE_MODEL=llama3.1:8b r2d2box --agent opencode --no-bypass-permissions
