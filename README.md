@@ -145,10 +145,16 @@ r2d2box --mcp-config /path/to/mcp.json --allowed-tool Read
 r2d2box --proxy-arg=--model --proxy-arg=haiku
 ```
 
+With an agent-proxy build that supports OpenCode and a running local model:
+
+```sh
+AGENTPROXY_OPENCODE_MODEL=llama3.1:8b r2d2box --agent opencode --no-bypass-permissions
+```
+
 The agent working directory defaults to the directory where the command is
 launched. Transcripts default to `~/.local/share/r2d2box/transcripts` and are
-restored on subsequent launches using the same store. Permission bypass is
-on by default; `--no-bypass-permissions` enables native approval forms.
+restored on subsequent launches using the same store. Claude and Codex bypass permissions by default. OpenCode
+applies its native rules. `--no-bypass-permissions` enables native approval forms.
 Questions are always enabled. Claude is the default agent; the separately
 installed, signed-in agent CLI is required to submit prompts. The proxy is
 installed automatically with r2d2box.
@@ -172,6 +178,7 @@ one server worker to keep each conversation attached to one process.
 | `thinkeryzu-agent-proxy` >= 0.3.1 | supplies the `agent-proxy` executable | installed automatically from [PyPI](https://pypi.org/project/thinkeryzu-agent-proxy/) |
 | `claude` on `$PATH` | what agent-proxy drives | Claude Code 2.1.316 or newer |
 | or `codex` on `$PATH` | the other agent agent-proxy drives, for `AgentConfig(agent="codex")` | the Codex CLI, signed in with ChatGPT |
+| or OpenCode 2.6.1 or later | selected with `AgentConfig(agent="opencode")` | a compatible agent-proxy build and an OpenAI-compatible loopback model |
 | `uvicorn`, `websockets` | HTTP server and WebSocket transport | installed with r2d2box |
 
 Agent-proxy `v0.2.0` supplies the Codex backend and turn cancellation. For
@@ -179,12 +186,10 @@ Claude, it defaults to `--autocompact 1m` to prevent the optional context-window
 dialog from blocking queued prompts; Claude Code 2.1.316 or newer is required.
 An explicit `--autocompact` in `AgentConfig.extra_args` overrides that default.
 
-**About agent-proxy.** r2d2box does not spawn `claude` or `codex` itself, does
-not speak either one's wire format, and adds nothing to the turn protocol. It
-sits on [agent-proxy](https://github.com/ThinkerYzu/agent-proxy), which drives
-an interactive `claude` over a pty, or `codex app-server`, and states turn
-boundaries explicitly the same way for both — every message carries a turn id,
-a kind, and the outstanding user/unowned/background counts. Its
+**About agent-proxy.** r2d2box starts agent-proxy, which adapts Claude's
+interactive terminal, Codex's app-server, or OpenCode's ACP interface to the
+same turn protocol. Each turn message carries a turn ID, kind, and current
+outstanding counts. The
 [API.md](https://github.com/ThinkerYzu/agent-proxy/blob/master/API.md) is the
 contract everything here is built on. What runs without any of these binaries
 is the whole test suite: 294 tests pass without an agent CLI, because every

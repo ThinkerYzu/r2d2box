@@ -168,3 +168,21 @@ def test_permission_bypass_policy_precedes_host_arguments_and_resume(agent, bypa
     assert "--dangerously-skip-permissions" not in argv
     if not bypass:
         assert argv.index("--no-bypass-permissions") < argv.index("--resume") < argv.index("--")
+
+
+def test_opencode_resume_and_model_arguments():
+    config = AgentConfig(agent="opencode", extra_args=["--model", "local-model"], bypass_permissions=False)
+    assert build_argv(config, resume="ses_saved") == [
+        "agent-proxy", "--agent", "opencode", "--user-input", "--no-bypass-permissions",
+        "--resume", "ses_saved", "--model", "local-model",
+    ]
+
+
+@pytest.mark.parametrize("fields", [
+    {"allowed_tools": ["Read"]},
+    {"mcp_config": {"mcpServers": {}}},
+    {"append_system_prompt": "Extra instructions"},
+])
+def test_opencode_rejects_unsupported_config_fields(fields):
+    with pytest.raises(ValueError, match="has no opencode equivalent"):
+        build_argv(AgentConfig(agent="opencode", **fields))

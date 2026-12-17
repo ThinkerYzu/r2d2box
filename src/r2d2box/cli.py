@@ -37,7 +37,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--cwd", type=Path, default=Path.cwd(), help="agent working directory (default: current directory)")
     parser.add_argument("--store", type=Path, default=Path.home() / ".local/share/r2d2box/transcripts",
                         help="transcript directory (default: ~/.local/share/r2d2box/transcripts)")
-    parser.add_argument("--agent", choices=("claude", "codex"), default="claude")
+    parser.add_argument("--agent", choices=("claude", "codex", "opencode"), default="claude")
     parser.add_argument("--no-bypass-permissions", action="store_true", help="enable native permission checks and approval forms")
     parser.add_argument("--append-system-prompt", help="additional system instructions")
     parser.add_argument("--mcp-config", type=Path, help="JSON MCP configuration file (Claude only)")

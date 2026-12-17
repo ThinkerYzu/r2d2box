@@ -371,9 +371,20 @@ keeps no list of background commands, so the `background` and `monitor`
 counts stay at 0. A turn codex reports as failed carries codex's reason in
 `turn_end.error`, which the box shows.
 
+#### Running OpenCode
+
+`AgentConfig(agent="opencode")` selects the OpenCode backend in a compatible
+agent-proxy build. Set `AGENTPROXY_OPENCODE_MODEL` or pass
+`extra_args=["--model", "llama3.1:8b"]` for a model available on the local
+endpoint. Use `bypass_permissions=False` to relay native approval requests.
+Configure tool rules, MCP servers, and system instructions in OpenCode's own
+project configuration. `build_argv` rejects `allowed_tools`, `mcp_config`,
+and `append_system_prompt` for OpenCode. The live host keeps the backend name
+with the OpenCode session ID when the proxy process is stopped or evicted.
+
 ### Structured questions
 
-Questions are always enabled for either backend: every launch passes
+Questions are always enabled for the selected backend: every launch passes
 `--user-input`. There is no `AgentConfig.user_input` field or demo question toggle.
 The former `AgentConfig(user_input=True)` setting should be removed from callers.
 Questions are supported by the installed `thinkeryzu-agent-proxy>=0.3.1` dependency.

@@ -18,6 +18,7 @@ DEFAULT_PROXY_BIN = "agent-proxy"
 # The inner agent agent-proxy runs when no `--agent` is given.
 DEFAULT_AGENT = "claude"
 CODEX_AGENT = "codex"
+OPENCODE_AGENT = "opencode"
 
 # Flags by which the caller would pick the conversation. The session layer owns
 # that choice, so `build_argv` refuses them in `extra_args` rather than letting
@@ -45,10 +46,10 @@ class AgentConfig:
     the subprocess itself. A default-constructed `AgentConfig` is valid and runs
     `agent-proxy --user-input`, with permission bypass enabled by default.
 
-    `agent` picks agent-proxy's inner agent, `"claude"` or `"codex"`; `None`
+    `agent` picks agent-proxy's inner agent, `"claude"`, `"codex"`, or `"opencode"`; `None`
     passes no `--agent` at all, which is claude. Codex takes no tool allowlist
-    and no MCP config, so a codex config with either is refused by `build_argv` rather than by
-    agent-proxy after the process has started.
+    or MCP config. OpenCode also takes its system instructions from project
+    configuration. `build_argv` rejects unsupported fields before spawn.
 
     Structured questions are always enabled with `--user-input`.
     `bypass_permissions=False` adds `--no-bypass-permissions`, restoring native
@@ -82,15 +83,18 @@ def build_argv(config: AgentConfig, resume: str | None = None) -> list[str]:
     `resume` is the agent's session id from a previous process's `ready`, and
     comes from the session rather than from `config`. Raises `ValueError` if
     `config.extra_args` carries a session-control flag or `--agent`, or if a
-    codex config asks for something codex has no equivalent of.
+    configured backend cannot honor a requested field.
 
     Questions are always enabled. Permission bypass is agent-proxy's default;
     only an explicit opt-out is sent. The proxy owns backend-specific native
     permission policy and rejects conflicting host arguments.
     """
     codex = config.agent == CODEX_AGENT
-    if codex:
-        _reject_claude_only(config)
+    if config.agent in (CODEX_AGENT, OPENCODE_AGENT):
+        unsupported = ("allowed_tools", "mcp_config")
+        if config.agent == OPENCODE_AGENT:
+            unsupported += ("append_system_prompt",)
+        _reject_unsupported(config, unsupported)
     _reject_session_flags(
         config.extra_args, _CODEX_SESSION_FLAGS if codex else _SESSION_FLAGS
     )
@@ -122,18 +126,13 @@ def build_argv(config: AgentConfig, resume: str | None = None) -> list[str]:
     return argv
 
 
-def _reject_claude_only(config: AgentConfig) -> None:
-    """Raise `ValueError` for a codex config that sets a field only claude has.
-
-    agent-proxy refuses `--allowedTools` and `--mcp-config` under codex too,
-    but only after the process has started, as an exit status the session can
-    only report as a spawn that failed. Refusing here names the field.
-    """
-    for name in ("allowed_tools", "mcp_config"):
+def _reject_unsupported(config: AgentConfig, fields: Sequence[str]) -> None:
+    """Raise early for fields the selected backend cannot apply."""
+    for name in fields:
         if getattr(config, name):
             raise ValueError(
-                f"AgentConfig.{name} has no codex equivalent; leave it empty "
-                "for an agent='codex' config"
+                f"AgentConfig.{name} has no {config.agent} equivalent; leave it empty "
+                f"for an agent={config.agent!r} config"
             )
 
 

@@ -461,19 +461,20 @@ async def test_an_evicted_sessions_next_turn_works(host):
     ]
 
 
-async def test_an_evicted_codex_session_resumes_its_thread():
+@pytest.mark.parametrize("agent", ["codex", "opencode"])
+async def test_an_evicted_session_resumes_for_the_selected_backend(agent):
     """The agent is resolved from the config at each spawn, and the id goes with it."""
-    host = FakeHost(lambda topic, name: AgentConfig(agent="codex"))
+    host = FakeHost(lambda topic, name: AgentConfig(agent=agent))
     host.idle_timeout_s = 60
     try:
         await run_one_turn(host, "bug-1", "s1", "a question")
         session = await host.session("bug-1", "s1")
-        assert (session.agent, session.agent_session_id) == ("codex", "codex-1")
+        assert (session.agent, session.agent_session_id) == (agent, f"{agent}-1")
         session.last_active -= 120
         await host.evict_idle()
 
         await run_one_turn(host, "bug-1", "s1", "a follow-up")
-        assert host.spawns == [("bug-1", "s1", None), ("bug-1", "s1", "codex-1")]
+        assert host.spawns == [("bug-1", "s1", None), ("bug-1", "s1", f"{agent}-1")]
     finally:
         await host.close()
 
