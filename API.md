@@ -27,7 +27,7 @@ uv tool install r2d2box          # persistent standalone command
 ```
 
 Python 3.11 or newer is required. r2d2box installs
-[`thinkeryzu-agent-proxy>=0.3.1`](https://pypi.org/project/thinkeryzu-agent-proxy/),
+[`thinkeryzu-agent-proxy>=0.3.3`](https://pypi.org/project/thinkeryzu-agent-proxy/),
 Uvicorn and WebSocket support automatically. At spawn, the default proxy is
 resolved from the current Python environment's scripts directory before PATH,
 so uv tool installations work without activating their environment.
@@ -373,10 +373,11 @@ counts stay at 0. A turn codex reports as failed carries codex's reason in
 
 #### Running OpenCode
 
-`AgentConfig(agent="opencode")` selects the OpenCode backend in a compatible
-agent-proxy build. Set `AGENTPROXY_OPENCODE_MODEL` or pass
-`extra_args=["--model", "llama3.1:8b"]` for a model available on the local
-endpoint. Use `bypass_permissions=False` to relay native approval requests.
+`AgentConfig(agent="opencode")` selects OpenCode 2.6.1 or later. OpenCode uses
+its configured providers and billing by default. For a loopback model, use
+`extra_args=["--opencode-local-only", "--model", "llama3.1:8b"]`. You can also
+set the local model name with `AGENTPROXY_OPENCODE_MODEL`. Use
+`bypass_permissions=False` to relay native approval requests.
 Configure tool rules, MCP servers, and system instructions in OpenCode's own
 project configuration. `build_argv` rejects `allowed_tools`, `mcp_config`,
 and `append_system_prompt` for OpenCode. The live host keeps the backend name
@@ -387,7 +388,7 @@ with the OpenCode session ID when the proxy process is stopped or evicted.
 Questions are always enabled for the selected backend: every launch passes
 `--user-input`. There is no `AgentConfig.user_input` field or demo question toggle.
 The former `AgentConfig(user_input=True)` setting should be removed from callers.
-Questions are supported by the installed `thinkeryzu-agent-proxy>=0.3.1` dependency.
+Questions are supported by the installed `thinkeryzu-agent-proxy>=0.3.3` dependency.
 Claude requires Claude Code **2.1.316 or newer**. Codex input support is
 validated upstream on 0.163.0.
 

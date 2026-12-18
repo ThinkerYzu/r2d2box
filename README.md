@@ -3,8 +3,7 @@
 [![CI](https://github.com/ThinkerYzu/r2d2box/actions/workflows/ci.yml/badge.svg)](https://github.com/ThinkerYzu/r2d2box/actions/workflows/ci.yml)
 
 r2d2box gives apps a server-side agent host and an embeddable chat panel
-for Claude Code and Codex. The source checkout also supports OpenCode with a
-compatible agent-proxy build.
+for Claude Code, Codex, and OpenCode.
 
 ![r2d2box standalone server showing a shared agent conversation, a tool call and a Python integration example](docs/images/r2d2box-screenshot.png)
 
@@ -24,9 +23,9 @@ an existing app involves.
 
 ## Install
 
-Install from PyPI. The `thinkeryzu-agent-proxy>=0.3.1` dependency is installed
-automatically. Python 3.11 or newer and a signed-in Claude Code or Codex CLI
-are required to run agent turns.
+Install from PyPI. The `thinkeryzu-agent-proxy>=0.3.3` dependency is installed
+automatically. Install Python 3.11 or newer and configure the CLI for the
+agent you want to run.
 
 ```bash
 # Run the standalone server without managing an environment:
@@ -43,8 +42,8 @@ uv add r2d2box
 python -m pip install r2d2box
 ```
 
-With a fresh installation, use `uvx r2d2box@0.3.0` or
-`uv tool install r2d2box==0.3.0` to select this release. To update an existing
+With a fresh installation, use `uvx r2d2box@0.3.1` or
+`uv tool install r2d2box==0.3.1` to select this release. To update an existing
 tool installation, run `uv tool upgrade r2d2box`.
 
 ```python
@@ -145,20 +144,21 @@ r2d2box --mcp-config /path/to/mcp.json --allowed-tool Read
 r2d2box --proxy-arg=--model --proxy-arg=haiku
 ```
 
-To run OpenCode from the source checkout, install OpenCode 2.6.1 or later,
-use an agent-proxy build with OpenCode support, and start a local model.
+OpenCode uses its configured providers and billing by default. To use a
+loopback model, start the local model server and pass
+`--proxy-arg=--opencode-local-only`:
 
 ```sh
-AGENTPROXY_OPENCODE_MODEL=llama3.1:8b r2d2box --agent opencode --no-bypass-permissions
+AGENTPROXY_OPENCODE_MODEL=llama3.1:8b r2d2box --agent opencode \
+  --proxy-arg=--opencode-local-only --no-bypass-permissions
 ```
 
 The agent working directory defaults to the directory where the command is
 launched. Transcripts default to `~/.local/share/r2d2box/transcripts` and are
-restored on subsequent launches using the same store. Claude and Codex bypass permissions by default. OpenCode
-applies its native rules. `--no-bypass-permissions` enables native approval forms.
-Questions are always enabled. Claude is the default agent; the separately
-installed, signed-in agent CLI is required to submit prompts. The proxy is
-installed automatically with r2d2box.
+restored on subsequent launches using the same store. Claude and Codex bypass
+permissions by default. OpenCode applies its native rules.
+`--no-bypass-permissions` enables native approval forms. Questions are always
+enabled. Claude is the default agent.
 
 `--host` defaults to `127.0.0.1`. The server has no authentication and runs
 agents with your local account, so use it on a trusted machine and network.
@@ -176,10 +176,10 @@ one server worker to keep each conversation attached to one process.
 | Needs | Why | Where from |
 |---|---|---|
 | Python ≥ 3.11, `fastapi` ≥ 0.110 | the router you mount | pip, as this package's dependency |
-| `thinkeryzu-agent-proxy` >= 0.3.1 | supplies the `agent-proxy` executable | installed automatically from [PyPI](https://pypi.org/project/thinkeryzu-agent-proxy/) |
+| `thinkeryzu-agent-proxy` >= 0.3.3 | supplies the `agent-proxy` executable | installed automatically from [PyPI](https://pypi.org/project/thinkeryzu-agent-proxy/) |
 | `claude` on `$PATH` | what agent-proxy drives | Claude Code 2.1.316 or newer |
 | or `codex` on `$PATH` | the other agent agent-proxy drives, for `AgentConfig(agent="codex")` | the Codex CLI, signed in with ChatGPT |
-| or OpenCode 2.6.1 or later | selected with `AgentConfig(agent="opencode")` | a compatible agent-proxy build and an OpenAI-compatible loopback model |
+| or OpenCode 2.6.1 or later | selected with `AgentConfig(agent="opencode")` | a configured OpenCode provider or an OpenAI-compatible loopback model |
 | `uvicorn`, `websockets` | HTTP server and WebSocket transport | installed with r2d2box |
 
 Agent-proxy `v0.2.0` supplies the Codex backend and turn cancellation. For
@@ -188,7 +188,7 @@ dialog from blocking queued prompts; Claude Code 2.1.316 or newer is required.
 An explicit `--autocompact` in `AgentConfig.extra_args` overrides that default.
 
 **About agent-proxy.** r2d2box starts agent-proxy, which adapts Claude's
-interactive terminal, Codex's app-server, or OpenCode's ACP interface to the
+interactive terminal, Codex's app-server, or OpenCode's native server API to the
 same turn protocol. Each turn message carries a turn ID, kind, and current
 outstanding counts. The
 [API.md](https://github.com/ThinkerYzu/agent-proxy/blob/master/API.md) is the
@@ -308,13 +308,13 @@ uv run --locked pytest
 node tests/js/run.js
 uv build --no-sources
 # Commit and push; wait for CI before tagging:
-git tag v0.3.0
-git push origin v0.3.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 `r2d2box.__version__` comes from installed metadata. The lockfile pins the
 development environment; published dependencies use the minimum versions in
-`pyproject.toml`. Only the Claude Code or Codex CLI needs a separate installation.
+`pyproject.toml`. Install the CLI for your selected agent separately.
 
 ## Documentation
 

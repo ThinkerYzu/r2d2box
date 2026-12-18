@@ -30,7 +30,13 @@ async def test_opencode_chat_and_resume(tmp_path):
     store = FileTranscriptStore(tmp_path / "transcripts")
 
     def config(topic, name):
-        return AgentConfig(agent="opencode", cwd=work, proxy_bin=proxy, bypass_permissions=False)
+        return AgentConfig(
+            agent="opencode",
+            cwd=work,
+            proxy_bin=proxy,
+            bypass_permissions=False,
+            extra_args=["--opencode-local-only"],
+        )
 
     host = AgentHost(config, store=store)
     try:

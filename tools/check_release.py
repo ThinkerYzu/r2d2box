@@ -55,7 +55,7 @@ def main() -> None:
             if parsed["Name"] != "r2d2box" or parsed["Version"] != version:
                 raise SystemExit("Distribution identity does not match release")
             requirements = parsed.get_all("Requires-Dist", [])
-            if "thinkeryzu-agent-proxy>=0.3.1" not in requirements:
+            if "thinkeryzu-agent-proxy>=0.3.3" not in requirements:
                 raise SystemExit("Missing PyPI agent-proxy runtime requirement")
     print(f"Validated r2d2box {args.tag}" + (" distributions" if args.dist else " metadata"))
 

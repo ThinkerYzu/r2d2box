@@ -338,7 +338,7 @@ wheels = [
 
 [[package]]
 name = "r2d2box"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
@@ -358,7 +358,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.110" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23" },
-    { name = "thinkeryzu-agent-proxy", specifier = ">=0.3.1" },
+    { name = "thinkeryzu-agent-proxy", specifier = ">=0.3.3" },
     { name = "uvicorn", specifier = ">=0.29" },
     { name = "websockets", specifier = ">=12" },
 ]
@@ -379,15 +379,15 @@ wheels = [
 
 [[package]]
 name = "thinkeryzu-agent-proxy"
-version = "0.3.1"
+version = "0.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ptyprocess" },
     { name = "pyte" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d8/9c/7a2f6a9c5e664b20abb0cabc661fbe21883ffbb341f3c2279699ec9716f1/thinkeryzu_agent_proxy-0.3.1.tar.gz", hash = "sha256:1885bdfe1b1551b7252fe51b8da9cef78c4ddb41cbd107487fe23884fd4d0a17", size = 118764, upload-time = "2026-11-04T02:41:06.362Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/77/21d369cf5ab2f6e493b3da2eed6e8b65c49942b2372ff3879baaafac2f8e/thinkeryzu_agent_proxy-0.3.3.tar.gz", hash = "sha256:bcf34b29a65b82623afc7fb6cee15c52f28a185f46e12c2e173a51642f88a1d5", size = 131397, upload-time = "2026-12-18T00:13:19.158Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/b9/68b538a1f6f0cef897743012b67f50bfac8ce19a223674eb51e830a97e98/thinkeryzu_agent_proxy-0.3.1-py3-none-any.whl", hash = "sha256:7f38355cd3c2652568ab79a957a1653840f4777eacc2df0cd577549621bb4462", size = 106027, upload-time = "2026-11-04T02:41:05.201Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/a5/87c86eb0066a7af06f378f0dc39c89facfbe4a42c1951dc3a248b35c6a2c/thinkeryzu_agent_proxy-0.3.3-py3-none-any.whl", hash = "sha256:1fcff834b9196325653a75c9c1041e77c50e7de135c8e2873ff2e6d8c22fcdce", size = 120401, upload-time = "2026-12-18T00:13:18.247Z" },
 ]
 
 [[package]]

@@ -30,6 +30,7 @@ def main() -> None:
     assert proxy, "Dependency executable missing from installed environment"
     help_text = subprocess.check_output([proxy, "--help"], text=True)
     assert "--user-input" in help_text and "--no-bypass-permissions" in help_text
+    assert "opencode" in help_text, "Installed proxy is missing the OpenCode backend"
     subprocess.run([sys.executable, "-m", "r2d2box", "--version"], check=True)
     scripts = Path(sysconfig.get_path("scripts"))
     with socket.socket() as listener:
